@@ -12,16 +12,17 @@ sw.js                        (only clears any old offline cache)
 icon-192.png
 icon-512.png
 package.json
-api/[...path].js             (Vercel)
-netlify.toml                 (Netlify)
-netlify/functions/api.mjs    (Netlify)
+[...path].js                (Vercel API handler)
+api.mjs                      (shared API implementation)
+netlify.toml                 (Netlify configuration)
+netlify/functions/api.mjs    (Netlify API handler)
 ```
 Use either the Vercel files or the Netlify files, whichever host you deploy on. The other set is ignored.
 
 ## Database (pick one)
 The server stores accounts and data in one of these. It uses Supabase if it is configured, otherwise Redis.
 
-**Redis (simplest).** Create a free Redis database (for example at upstash.com, or the Redis storage option in Vercel). Add either `REDIS_URL`, or the two variables `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`, to your site's environment variables.
+**Redis (simplest).** Create a free Redis database (for example at upstash.com, or the Redis storage option in Vercel). Add either `REDIS_URL`, or the two variables `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`, to your Netlify site's environment variables. These names must match exactly, including every underscore. Set them for the Production deploy context (and Deploy Previews if you use previews), then trigger a new deploy.
 
 **Supabase.** Open Supabase, go to the SQL editor and run this once:
 ```sql
