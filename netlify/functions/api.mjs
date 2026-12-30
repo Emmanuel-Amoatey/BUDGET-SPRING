@@ -207,7 +207,7 @@ async function serve(method, path, auth, bodyText) {
   if (!kv) return { status: 500, body: { error: "Storage is not connected. Connect Supabase or a Redis database to this project (see the README), then redeploy." } };
   let b = {};
   if (method !== "GET" && bodyText) { try { b = JSON.parse(bodyText); } catch {} }
-  if (path === "rates" && method === "GET") { try { return await ratesRoute(); } catch (e) { console.error(e); return { status: 502, body: { error: "Exchange rates are not available right now. Please try again later." } }; } }
+  if (path === "rates" && method === "GET") { try { return await ratesRoute(); } catch (e) { console.error("BudgetSpring backend operation failed:", e && e.name ? e.name : "Error"); return { status: 502, body: { error: "Exchange rates are not available right now. Please try again later." } }; } }
   let unlock = null;
   try {
     await secret();
@@ -215,7 +215,7 @@ async function serve(method, path, auth, bodyText) {
     return { status: 200, body: await engine(env, path, method, b, String(auth || "").replace(/^Bearer /, "")) };
   } catch (e) {
     if (e && typeof e.code === "number") return { status: e.code, body: { error: e.message } };
-    console.error(e);
+    console.error("BudgetSpring backend operation failed:", e && e.name ? e.name : "Error");
     if (/wt_kv/.test(String(e && e.message))) return { status: 500, body: { error: "The storage table is missing or not reachable. Run the one-time SQL from the README in your Supabase SQL editor, then try again." } };
     return { status: 500, body: { error: "Server error. Please try again." } };
   } finally { if (unlock) await unlock(); }
