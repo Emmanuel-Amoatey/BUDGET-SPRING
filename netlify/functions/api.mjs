@@ -204,6 +204,19 @@ async function ratesRoute() {
   return { status: 200, body: { base: "USD", rates: d.rates, updated: d.updated, fetched: d.t, stale: now - d.t > 6 * 3600e3 } };
 }
 async function serve(method, path, auth, bodyText) {
+  // Safe operational probe: confirms server-side configuration and a real storage read
+  // without returning credentials, key names, or stored financial data.
+  if (path === "health" && method === "GET") {
+    const selected = process.env.WT_STORAGE === "redis" ? "redis" : process.env.WT_STORAGE === "supabase" ? "supabase" : (kvSb ? "supabase" : "redis");
+    const configured = !!kv;
+    if (!configured) return { status: 503, body: { server: true, storageConfigured: false, storage: selected, connected: false, message: "Storage provider is not configured for this deployment." } };
+    try {
+      await kv.get("wt:health:probe");
+      return { status: 200, body: { server: true, storageConfigured: true, storage: selected, connected: true } };
+    } catch (e) {
+      return { status: 503, body: { server: true, storageConfigured: true, storage: selected, connected: false, errorType: e && e.name ? e.name : "StorageError", message: "The configured storage service could not be reached or rejected the request. Verify the matching database URL and token in Netlify." } };
+    }
+  }
   if (!kv) return { status: 500, body: { error: "Storage is not connected. Connect Supabase or a Redis database to this project (see the README), then redeploy." } };
   let b = {};
   if (method !== "GET" && bodyText) { try { b = JSON.parse(bodyText); } catch {} }
